@@ -21,10 +21,10 @@ Privacy: originals never leave your computer. Only compressed copies with no GPS
 
 | # | Component | Who | In | Out |
 |---|---|---|---|---|
-| 1 | `collect.py` | script | phone export folder | `SRC_DIR`: videos from `YEAR`, no duplicates |
+| 1 | `collect.py` | script | phone export folder | `SRC_DIR`: videos from `YEAR` (or all with `YEAR=any`), no duplicates |
 | 2 | `contact_sheets.py` + `prompts/2-sort-private.md` | Claude Code, you decide | `SRC_DIR` | `sheets/*.jpg`; private videos in `SRC_DIR/_not_for_posting/<reason>/` |
-| 3 | `prompts/3-catalog.md` | Claude Code, you edit | `SRC_DIR`, `sheets/` | `catalog.json`: on-screen text, caption, score |
-| 4 | `build.py` | script | `catalog.json`, `SRC_DIR` | `out/media` (up to 1080p, H.264, no GPS), `out/thumb`, `out/mute`, `out/items.json` |
+| 3 | `prompts/3-catalog.md` | Claude Code, you edit | `SRC_DIR`, `sheets/` | `catalog.json`: on-screen text, caption, hashtags, score, auto edits |
+| 4 | `build.py` | script | `catalog.json`, `SRC_DIR` | `out/media` (up to 1080p, H.264, no GPS, trim/brightness/colour/rotation from `edit`), `out/thumb`, `out/mute`, `out/items.json` |
 | 5 | `set_password.py` | you | password (you type it) | `out/auth.json` (hash only) |
 | 6 | `deploy.sh` | script | `out/`, `serve.py`, `index.html`, `kit.env` | site at `https://DOMAIN` |
 | 7 | posting | you, on your phone | the site | video on TikTok; mark, screenshot and note on the server |
@@ -33,7 +33,7 @@ Privacy: originals never leave your computer. Only compressed copies with no GPS
 ### 1. Get the videos off your phone
 - **iPhone + Mac.** Connect by cable → open Image Capture → pick the phone → select the videos → "Download" to a folder such as `~/phone-export`. Or: Photos → Videos album → select → File → Export → "Export Unmodified Original". If your videos are in iCloud, turn on "Download Originals to this Mac" first.
 - **Android.** Connect by cable → "File transfer" mode → copy `DCIM/Camera` (on a Mac use [OpenMTP](https://openmtp.ganeshrvel.com)). Or: Google Takeout → Google Photos.
-- Then: `python3 collect.py ~/phone-export`. It keeps only videos shot in `YEAR` (by capture date), skips duplicates and copies them to `SRC_DIR`. The export folder is left untouched.
+- Then: `python3 collect.py ~/phone-export`. It keeps only videos shot in `YEAR` (by capture date), skips duplicates and copies them to `SRC_DIR`. Don't want to export the whole gallery? Select just the videos you like on the phone, export only those and set `YEAR=any`. The export folder is left untouched.
 
 ### 2. Set aside the private videos
 Run `claude` in this folder → paste `prompts/2-sort-private.md`. The agent builds contact sheets (6 frames per video), looks at them and moves private videos into `_not_for_posting/`. It asks you about unclear cases and deletes nothing.
@@ -50,7 +50,7 @@ python3 set_password.py
 On the first run `deploy.sh` installs nginx and certbot (HTTPS from Let's Encrypt), creates the `posts` service and the site. Running it again updates videos and texts and keeps the marks on the server. New videos → add them to `catalog.json` → `build.py` → `deploy.sh`.
 
 ### 7. Post
-Open `https://DOMAIN` on your phone and log in (the login lasts 180 days). Tabs: "To post", "Done", "Skipped". Each card has the video, "On-screen text" and "Caption", each with a ⧉ copy button. Below: "Download", "Download muted" (if the video has `speech` set), "Posted", "Skip". Posted videos get "Add screenshot" and "Note" (views, what you noticed). Variants of one moment (`group`) show as a strip; you can post several.
+Open `https://DOMAIN` on your phone and log in (the login lasts 180 days). Tabs: "To post", "Done", "Skipped". Each card has the video, "On-screen text", "Caption" and "Tags", each with a ⧉ copy button. Below: "Download", "Download muted" (if the video has `speech` set), "Posted", "Skip". Posted videos get "Add screenshot" and "Note" (views, what you noticed). Variants of one moment (`group`) show as a strip; you can post several.
 
 ### 8. Pull the marks back
 `python3 sync.py` copies marks, notes and screenshots from the server into `catalog.json` and moves posted originals to `_posted/`. After 10 posts, compare `score` with real views.

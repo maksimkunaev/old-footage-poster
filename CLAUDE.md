@@ -17,7 +17,7 @@ Check these with commands and only report what is missing or wrong:
 
 ## 2. Ask only what you can't know, in one message
 - Where are the videos: still on the phone (iPhone or Android?), iCloud, Google Photos, Dropbox/Drive, a disk? If they are in a cloud, the user downloads them (they log in, not you); give them the exact clicks from README step 1.
-- Which year? (default: last year)
+- Whole year, or only videos they pick on the phone? Picked → they export just those and you set `YEAR=any`. Otherwise which year (default: last year).
 - Language of on-screen texts and captions (default: English; otherwise change the rule in `prompts/3-catalog.md`).
 - Server and domain to use, only if you didn't find them. No server → say the cost (a $4–6/month VPS + a subdomain) and let them decide; never sign up or pay for them.
 

@@ -1,4 +1,4 @@
-"""Step 1. Phone export folder → SRC_DIR: only videos from YEAR, no duplicates.
+"""Step 1. Phone export folder → SRC_DIR: only videos from YEAR (or all of them if YEAR=any), no duplicates.
 In: python3 collect.py <export-folder>. Out: copies in SRC_DIR; the export folder is left untouched."""
 import hashlib, json, shutil, sys
 from datetime import datetime
@@ -31,14 +31,15 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("python3 collect.py <phone-export-folder>")
     cfg = env()
-    src, dst, year = Path(sys.argv[1]).expanduser(), Path(cfg["SRC_DIR"]).expanduser(), int(cfg["YEAR"])
+    src, dst = Path(sys.argv[1]).expanduser(), Path(cfg["SRC_DIR"]).expanduser()
+    year = None if cfg["YEAR"].lower() == "any" else int(cfg["YEAR"])
     dst.mkdir(parents=True, exist_ok=True)
     seen = {fingerprint(p) for p in dst.rglob("*") if p.suffix.lower() in EXT}
     copied = skipped_year = dupes = 0
     for p in sorted(src.rglob("*")):
         if p.suffix.lower() not in EXT or p.name.startswith("."):
             continue
-        if year_of(p) != year:
+        if year and year_of(p) != year:
             skipped_year += 1
             continue
         fp = fingerprint(p)

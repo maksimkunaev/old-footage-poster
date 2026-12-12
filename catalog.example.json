@@ -8,6 +8,8 @@
   "caption": "Some snowy night, a year ago",
   "score": 7,
   "fix": "as is",
+  "tags": "#winter #nightwalk #citylights",
+  "edit": {"bright": 0.06, "sat": 1.2},
   "group": "",
   "speech": ""
  },
@@ -19,7 +21,9 @@
   "title": "the sea was louder than my thoughts",
   "caption": "Last summer, somewhere by the sea",
   "score": 8,
-  "fix": "trim first 2 s",
+  "fix": "as is",
+  "tags": "#sea #summer #waves",
+  "edit": {"start": 2, "warm": 0.08},
   "group": "",
   "speech": "friends talking in the background, use the muted version"
  },
@@ -31,7 +35,9 @@
   "title": "the sea was louder than my thoughts",
   "caption": "Last summer, somewhere by the sea",
   "score": 6,
-  "fix": "as is",
+  "fix": "crop out the stranger on the left (do it in CapCut)",
+  "tags": "#sea #summer #waves",
+  "edit": {},
   "group": "IMG_3310.MOV",
   "speech": ""
  }

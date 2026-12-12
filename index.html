@@ -81,7 +81,8 @@ function info(i,num){const t=el('div','txt');
  if(i.posted)t.append(el('p','ok','✓ Posted '+when(i.posted)));
  if(num)t.append(el('p','m','Variant '+num));
  const row=(l,v)=>{const r=el('div','cr'),b=el('div'),k=el('button','ic','⧉');k.title='Copy';k.onclick=()=>copy(k,v);b.append(el('p','m',l),el('p','v',v||'—'));r.append(b);if(v)r.append(k);return r};
- t.append(row('On-screen text',i.title),row('Caption',i.caption));
+ t.append(row('On-screen text',i.title),row('Caption',i.caption));if(i.tags)t.append(row('Tags',i.tags));
+ const ed=Object.entries(i.edit||{}).filter(([k,v])=>v);if(ed.length)t.append(el('p','m','Edited: '+ed.map(([k,v])=>k+' '+v).join(', ')));
  if(i.speech)t.append(el('p','warn',i.speech));if(i.fix!='as is')t.append(el('p','','Fix: '+i.fix));return t}
 function acts(i,num,anchor){const ac=el('div','acts'),n=encodeURIComponent(i.name),d=el('a','b','Download '+i.mb+' MB'),
   g=el('button','go'+(i.posted?' back':''),i.posted?(num?'Variant '+num+' not posted':'Back to list'):(num?'Posted variant '+num:'Posted'));

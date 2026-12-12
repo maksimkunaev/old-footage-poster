@@ -4,7 +4,7 @@ Open Claude Code in the kit folder and paste the text below.
 
 ---
 
-I want to post my phone videos from last year to TikTok. The originals are in `SRC_DIR` from `kit.env`. Help me set aside the ones that must not be posted.
+I want to post my phone videos to TikTok. The originals are in `SRC_DIR` from `kit.env`. Help me set aside the ones that must not be posted.
 
 1. Run `python3 contact_sheets.py`. It makes `sheets/<name>.jpg` for every video: 6 frames in one image. Look at these images, not the whole videos.
 2. Go through every sheet. If the image doesn't tell you what can be heard, transcribe the audio (`ffmpeg` → whisper, if installed) or ask me.
