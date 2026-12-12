@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111214"><title>What to post</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#111214;color:#f2f2f0;font:16px/1.4 system-ui,sans-serif}
+main,header>div{max-width:560px;margin:auto;padding-left:14px;padding-right:14px}
+header{position:sticky;top:0;background:#111214;z-index:2;border-bottom:1px solid #2a2c30}
+.row{display:flex;gap:8px;align-items:center;padding-top:10px;padding-bottom:10px}
+button,a.b{font:inherit;min-height:46px;border:0;border-radius:10px;padding:0 14px;background:#2a2c30;color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tab{flex:1;padding:0 6px}.two{padding-top:0!important}select{flex:1}.warn{color:#ffc46b}.tab[aria-pressed=true]{background:#f2f2f0;color:#111214}
+select{font:inherit;min-height:46px;background:#2a2c30;color:inherit;border:0;border-radius:10px;padding:0 8px}
+article{padding:18px 0;border-bottom:1px solid #2a2c30}
+.top{display:flex;gap:14px}
+.pic{position:relative;flex:0 0 112px;height:199px;padding:0;overflow:hidden;background:#000}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic span{position:absolute;right:6px;bottom:6px;background:#000b;border-radius:6px;padding:1px 6px;font-size:13px}
+.txt{min-width:0;flex:1}h2{font-size:20px;line-height:1.25;margin:2px 0 8px;overflow-wrap:anywhere}
+p{margin:0 0 6px}.m{color:#a6a8ad;font-size:14px;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wide{grid-column:1/3}.go{grid-column:1/3;background:#ff3b5c;color:#fff;font-weight:600}.go.back{background:#2a2c30;font-weight:400}.grp{font-weight:600}.ok{color:#7ddc9a}.skip{width:100%;margin-top:8px}.grp{font-size:18px;margin-bottom:2px!important}
+.group{background:#1b1d20;border:1px solid #3a3d42;border-radius:16px;padding:14px;margin:18px 0}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1)*8px)/var(--n));gap:8px;overflow-x:auto;padding:4px;margin:8px -4px 0}
+.strip .pic{height:auto;aspect-ratio:9/16;border:3px solid transparent;opacity:.55}.strip .pic img{border-radius:6px}
+.strip [aria-pressed=true]{opacity:1;border-color:#f2f2f0}.strip .on{opacity:1}.strip .on:not([aria-pressed=true]){border-color:#7ddc9a}
+.strip b{position:absolute;left:6px;top:6px;background:#000c;border-radius:6px;padding:1px 8px}.strip .on b{background:#7ddc9a;color:#111214}.one{margin-top:12px}
+video{width:100%;max-height:75vh;background:#000;border-radius:10px;margin-top:12px}
+form{max-width:340px;margin:20vh auto;padding:0 14px;display:grid;gap:10px}
+input{font:inherit;min-height:48px;border-radius:10px;border:1px solid #44474d;background:#1b1d20;color:inherit;padding:0 12px}
+textarea{width:100%;min-height:92px;font:inherit;border-radius:10px;border:1px solid #44474d;background:#1b1d20;color:inherit;padding:10px 12px;resize:vertical}
+.log{margin-top:14px;display:grid;gap:8px}.shots{display:flex;gap:8px;flex-wrap:wrap}.shots div{width:112px}
+.shots img{width:112px;height:199px;object-fit:cover;object-position:top;border-radius:10px;display:block}.shots button{width:100%;margin-top:4px;font-size:14px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+.cr{display:flex;align-items:flex-start;gap:8px;margin:6px 0}.cr>div{flex:1}.cr .m{margin:0}.cr .v{margin:2px 0 0;font-size:16px;font-weight:600}.ic{flex:none;width:40px;height:40px;padding:0;font-size:18px}
+</style></head><body>
+<form id="login" hidden><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<button>Log in</button><p id="err" role="alert"></p></form>
+<div id="app" hidden><header><div class="row">
+<button class="tab" id="t0"></button><button class="tab" id="t1"></button><button class="tab" id="t2"></button></div>
+<div class="row two" id="sortrow"><select id="sort" aria-label="Order"><option value="date">by date</option><option value="score">by score</option></select>
+</div></header><main id="list"></main></div>
+<script>
+const $=s=>document.querySelector(s);let items=[],tab=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function load(){const r=await fetch('/api/items');if(r.status==401){$('#login').hidden=false;$('#app').hidden=true;return}
+ items=await r.json();$('#login').hidden=true;$('#app').hidden=false;draw()}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';const r=await post('/api/login',{password:$('#pw').value});
+ if(r.ok)load();else $('#err').textContent=(await r.json().catch(()=>({error:'server did not respond'}))).error};
+async function copy(b,t){const was=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent=b.classList.contains('ic')?'✓':'Copied'}catch{prompt('Copy',t)}
+ setTimeout(()=>b.textContent=was,1500)}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,2000/Math.max(b.width,b.height)),c=el('canvas');
+ c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+ return new Promise((y,n)=>c.toBlob(o=>o?y(o):n(),'image/jpeg',.88))}
+const why=async r=>r?(await r.json().catch(()=>({}))).error||'server did not respond':'no connection';
+function diary(i){const w=el('div','log'),s=el('div','shots'),st=el('p','m');st.setAttribute('role','status');
+ const show=()=>s.replaceChildren(...i.shots.map(f=>{const d=el('div'),a=el('a'),m=el('img'),x=el('button','','Delete');
+  a.href=m.src='/s/'+f;a.target='_blank';m.loading='lazy';m.alt='Post screenshot';a.append(m);
+  x.onclick=async()=>{if(!confirm('Delete screenshot?'))return;const r=await post('/api/shot/delete',{name:i.name,shot:f}).catch(()=>null);
+   if(r&&r.ok){i.shots=(await r.json()).shots;show()}else st.textContent='Not deleted: '+await why(r)};d.append(a,x);return d}));show();
+ const inp=el('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.hidden=true;
+ const add=el('button','','Add screenshot');add.onclick=()=>inp.click();
+ inp.onchange=async()=>{add.disabled=true;let bad='';for(const f of inp.files){st.textContent='Uploading…';
+   try{const b=await shrink(f),r=await fetch('/api/shot?name='+encodeURIComponent(i.name),{method:'POST',body:b});
+    if(r.ok){i.shots=(await r.json()).shots;show()}else bad=await why(r)}catch{bad='could not open or send the image'}}
+  st.textContent=bad?'Screenshot not uploaded: '+bad:'Screenshot saved';add.disabled=false;inp.value=''};
+ const id='n'+i.name,l=el('label','','Note'),t=el('textarea');l.htmlFor=t.id=id;t.maxLength=5000;t.value=i.note;t.placeholder='What you posted, which text, how many views';
+ let tm,sent=i.note;const keep=async()=>{clearTimeout(tm);const v=t.value;if(v===sent)return;
+  const r=await fetch('/api/note',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({name:i.name,note:v})}).catch(()=>null);
+  if(r&&r.ok){sent=v;if(t.value===v)st.textContent='Note saved'}else{st.textContent='Note not saved: '+await why(r);tm=setTimeout(keep,4000)}};
+ t.oninput=()=>{i.note=t.value;st.textContent='';clearTimeout(tm);tm=setTimeout(keep,700)};t.onblur=keep;
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});
+ w.append(s,add,inp,l,t,st);return w}
+
+const saveErr=b=>{b.disabled=false;b.textContent='Not saved, tap again'};
+const when=t=>new Date(t*1000).toLocaleString('en',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),sel=new Map();
+function pic(i){const p=el('button','pic'),m=el('img');m.src='/t/'+encodeURIComponent(i.name)+'.jpg';m.loading='lazy';m.alt=i.what;p.append(m,el('span','',i.sec+' s'));return p}
+function play(i,after){const o=after.parentNode.querySelector('video');document.querySelectorAll('video').forEach(v=>v.remove());if(o)return;
+ const v=el('video');v.src='/v/'+encodeURIComponent(i.name);v.controls=v.playsInline=v.autoplay=true;after.after(v)}
+function info(i,num){const t=el('div','txt');
+ if(i.posted)t.append(el('p','ok','✓ Posted '+when(i.posted)));
+ if(num)t.append(el('p','m','Variant '+num));
+ const row=(l,v)=>{const r=el('div','cr'),b=el('div'),k=el('button','ic','⧉');k.title='Copy';k.onclick=()=>copy(k,v);b.append(el('p','m',l),el('p','v',v||'—'));r.append(b);if(v)r.append(k);return r};
+ t.append(row('On-screen text',i.title),row('Caption',i.caption));
+ if(i.speech)t.append(el('p','warn',i.speech));if(i.fix!='as is')t.append(el('p','','Fix: '+i.fix));return t}
+function acts(i,num,anchor){const ac=el('div','acts'),n=encodeURIComponent(i.name),d=el('a','b','Download '+i.mb+' MB'),
+  g=el('button','go'+(i.posted?' back':''),i.posted?(num?'Variant '+num+' not posted':'Back to list'):(num?'Posted variant '+num:'Posted'));
+ if(num){const w=el('button','wide','Watch variant '+num);w.onclick=()=>play(i,anchor);ac.append(w)}
+ d.href='/d/'+n;d.download=i.name;ac.append(d);
+ if(i.speech){const q=el('a','b wide','Download muted');q.href='/q/'+n;q.download=i.name;ac.append(q)}
+ g.onclick=async()=>{g.disabled=true;const r=await post('/api/posted',{name:i.name,on:!i.posted}).catch(()=>null);if(!r||!r.ok)return saveErr(g);
+  i.posted=(await r.json()).posted;const y=scrollY,was=tab;if(i.posted)tab=1;draw();scrollTo(0,was==tab?y:0)};
+ ac.append(g);return ac}
+function body(G){if(G.length<2){const i=G[0],w=el('div'),top=el('div','top'),p=pic(i);p.onclick=()=>play(i,top);top.append(p,info(i));w.append(top,acts(i));return w}
+ const w=el('div'),k=G.filter(i=>i.posted).length,st=el('div','strip'),box=el('div','one');st.setAttribute('role','group');st.style.setProperty('--n',Math.min(4,Math.max(3,G.length)));st.setAttribute('aria-label','Variants');
+ w.append(el('p','grp','One moment, '+G.length+' variants'),el('p','m',k?'Posted: '+k+' of '+G.length:'Pick one to post. You can post several.'),st,box);
+ const pick=x=>{sel.set(G[0].name,x);[...st.children].forEach((b,j)=>b.ariaPressed=j==x);const i=G[x],t=info(i,x+1);box.replaceChildren(t,acts(i,x+1,t))};
+ G.forEach((i,x)=>{const b=pic(i);b.classList.toggle('on',!!i.posted);b.setAttribute('aria-label','Variant '+(x+1)+(i.posted?', posted':''));b.append(el('b','',i.posted?'✓ '+(x+1):x+1));b.onclick=()=>pick(x);st.append(b)});
+ pick(sel.get(G[0].name)??Math.max(0,G.findIndex(i=>i.posted)));return w}
+function card(G){const a=el('article',G.length>1?'group':''),L=G[0],many=G.length>1,k=at(G);a.append(body(G));
+ if(k!=1){const s=el('button','skip',k==2?'Back to list':many?'Skip all variants':'Skip');
+  s.onclick=async()=>{s.disabled=true;const r=await post('/api/passed',{name:L.name,on:!L.passed}).catch(()=>null);if(!r||!r.ok)return saveErr(s);
+   L.passed=(await r.json()).passed;const y=scrollY;draw();scrollTo(0,y)};a.append(s)}
+ else a.append(diary(L));return a}
+const at=G=>G.some(i=>i.posted)?1:G[0].passed?2:0,last=G=>Math.max(...G.map(i=>i.posted||0)),top_=G=>Math.max(...G.map(i=>i.score));
+function groups(){const m=new Map();items.forEach(i=>{if(!m.has(i.group))m.set(i.group,[]);m.get(i.group).push(i)});
+ return [...m].map(([k,G])=>G.sort((a,b)=>(b.name==k)-(a.name==k)))}
+function draw(){const all=groups();['To post','Done','Skipped'].forEach((x,k)=>{const b=$('#t'+k);b.textContent=x+' '+all.filter(G=>at(G)==k).length;b.ariaPressed=tab==k});
+ const l=all.filter(G=>at(G)==tab);
+ if(tab==1)l.sort((a,b)=>last(b)-last(a));else if($('#sort').value=='score')l.sort((a,b)=>top_(b)-top_(a)||a[0].n-b[0].n);
+ $('#list').replaceChildren(...l.map(card));if(!l.length)$('#list').append(el('p','row',['All sorted.','Nothing posted yet.','Nothing skipped.'][tab]))}
+$('#t0').onclick=()=>{tab=0;draw();scrollTo(0,0)};$('#t1').onclick=()=>{tab=1;draw();scrollTo(0,0)};$('#t2').onclick=()=>{tab=2;draw();scrollTo(0,0)};$('#sort').onchange=()=>{draw();scrollTo(0,0)};
+load();
+</script></body></html>

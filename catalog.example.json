@@ -1,0 +1,38 @@
+[
+ {
+  "n": 1,
+  "date": "2025-01-14",
+  "file": "IMG_4821.MOV",
+  "what": "street, snow, night",
+  "title": "the city forgot to wake up",
+  "caption": "Some snowy night, a year ago",
+  "score": 7,
+  "fix": "as is",
+  "group": "",
+  "speech": ""
+ },
+ {
+  "n": 2,
+  "date": "2025-08-03",
+  "file": "IMG_3310.MOV",
+  "what": "waves hitting a pier, evening",
+  "title": "the sea was louder than my thoughts",
+  "caption": "Last summer, somewhere by the sea",
+  "score": 8,
+  "fix": "trim first 2 s",
+  "group": "",
+  "speech": "friends talking in the background, use the muted version"
+ },
+ {
+  "n": 3,
+  "date": "2025-08-03",
+  "file": "IMG_3311.MOV",
+  "what": "same waves, other angle",
+  "title": "the sea was louder than my thoughts",
+  "caption": "Last summer, somewhere by the sea",
+  "score": 6,
+  "fix": "as is",
+  "group": "IMG_3310.MOV",
+  "speech": ""
+ }
+]

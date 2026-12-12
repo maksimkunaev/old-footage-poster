@@ -1,0 +1,8 @@
+kit.env
+password.txt
+catalog.json
+out/
+sheets/
+__pycache__/
+shots/
+.DS_Store
