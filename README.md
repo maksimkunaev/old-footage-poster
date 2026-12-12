@@ -24,7 +24,7 @@ Privacy: originals never leave your computer. Only compressed copies with no GPS
 | 1 | `collect.py` | script | phone export folder | `SRC_DIR`: videos from `YEAR` (or all with `YEAR=any`), no duplicates |
 | 2 | `contact_sheets.py` + `prompts/2-sort-private.md` | Claude Code, you decide | `SRC_DIR` | `sheets/*.jpg`; private videos in `SRC_DIR/_not_for_posting/<reason>/` |
 | 3 | `prompts/3-catalog.md` | Claude Code, you edit | `SRC_DIR`, `sheets/` | `catalog.json`: on-screen text, caption, hashtags, score, auto edits |
-| 4 | `build.py` | script | `catalog.json`, `SRC_DIR` | `out/media` (up to 1080p, H.264, no GPS, trim/brightness/colour/rotation from `edit`), `out/thumb`, `out/mute`, `out/items.json` |
+| 4 | `build.py` | script | `catalog.json`, `SRC_DIR` | `out/media` (up to 1080p, H.264, no GPS, trim/rotation from `edit`; brightness/colour too if `COLOR=on`), `out/thumb`, `out/mute`, `out/items.json` |
 | 5 | `set_password.py` | you | password (you type it) | `out/auth.json` (hash only) |
 | 6 | `deploy.sh` | script | `out/`, `serve.py`, `index.html`, `kit.env` | site at `https://DOMAIN` |
 | 7 | posting | you, on your phone | the site | video on TikTok; mark, screenshot and note on the server |

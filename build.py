@@ -6,23 +6,28 @@ from pathlib import Path
 
 from common import CATALOG, OUT, env, run
 
-SRC = Path(env()["SRC_DIR"]).expanduser()
+CFG = env()
+SRC = Path(CFG["SRC_DIR"]).expanduser()
+COLOR = CFG.get("COLOR", "off").lower() == "on"  # colour keys in `edit` are ignored unless COLOR=on
 MAC = shutil.which("avconvert") is not None  # macOS only: converts iPhone HDR to normal colour correctly
 BUILT = OUT / "built.json"  # {name: edit used} → rebuild when edit changes
 
 
 def edit_args(e):
-    """catalog `edit` → ffmpeg args. Keys: start, end (seconds), bright (-0.3..0.3), sat (0.5..2), warm (0..0.2), rotate (90/180/270)."""
+    """catalog `edit` → ffmpeg args. Always: start, end (seconds), rotate (90/180/270).
+    Only with COLOR=on: bright (-0.3..0.3), sat (0.5..2), warm (0..0.2), contrast (true/false)."""
     pre, vf = [], []
     if e.get("start"):
         pre += ["-ss", str(e["start"])]
     if e.get("end"):
         pre += ["-to", str(e["end"])]
-    if e.get("bright") or e.get("sat"):
-        vf.append(f"eq=brightness={float(e.get('bright', 0))}:saturation={float(e.get('sat', 1))}")
-    if e.get("warm"):
+    if COLOR and e.get("contrast"):
+        vf.append("curves=preset=increase_contrast")
+    if COLOR and (e.get("bright") or e.get("sat")):  # brightness via gamma: lifting blacks washes colours out
+        vf.append(f"eq=gamma={1 + 2 * float(e.get('bright', 0)):.3f}:saturation={float(e.get('sat', 1))}")
+    if COLOR and e.get("warm"):  # red up, blue down in mids and highlights; no green, it greys out skin
         w = float(e["warm"])
-        vf.append(f"colorbalance=rm={w}:gm={w / 3}:bm={-w}")
+        vf.append(f"colorbalance=rm={0.75 * w:.3f}:bm={-0.75 * w:.3f}:rh={w / 2:.3f}:bh={-w / 2:.3f}")
     vf += {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]}.get(int(e.get("rotate", 0)), [])
     return pre, vf
 
@@ -56,7 +61,7 @@ def make(it, built):
     if not src.exists():
         src = SRC / "_posted" / it["file"]
     dst, th, mute = OUT / "media" / it["name"], OUT / "thumb" / (it["name"] + ".jpg"), OUT / "mute" / it["name"]
-    key = json.dumps(it["edit"], sort_keys=True)
+    key = json.dumps([it["edit"], COLOR], sort_keys=True)
     if built.get(it["name"], "{}") != key:  # edit changed → rebuild video, thumbnail and muted copy
         for f in (dst, th, mute):
             f.unlink(missing_ok=True)
