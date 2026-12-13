@@ -12,6 +12,7 @@ Check these with commands and only report what is missing or wrong:
 - Free disk space (`df -h ~`) against the size of the videos once you know where they are.
 - Server access: `~/.ssh/config`, `ssh -o BatchMode=yes <host> 'whoami; cat /etc/os-release | head -2'`. Root or passwordless sudo, Ubuntu/Debian — check, don't ask.
 - DNS: `dig +short <domain>` must return the server IP before `deploy.sh`.
+- Server already in use: `ss -ltnp | grep -E ':(80|443) '`. Something other than nginx on 80/443 (Apache, Caddy, Docker) → stop and tell the user; `deploy.sh` installs nginx and would clash.
 - Video dates, duration, GPS, HDR: `ffprobe`. Contents: contact sheets (step 2).
 - Anything already done: `kit.env`, `catalog.json`, `out/`, `sheets/` exist → continue from there, don't start over.
 

@@ -2,8 +2,11 @@
 # Step 6. out/ + serve.py + index.html → server HOST, site https://DOMAIN. Leaves marks (/opt/posts/state) untouched.
 # Needs: Ubuntu/Debian, ssh key login as root or as a user with passwordless sudo, DNS A record DOMAIN → server IP.
 set -euo pipefail
-cd "$(dirname "$0")"; set -a; . ./kit.env; set +a; D=$DOMAIN
-S=""; [[ $HOST == root@* ]] || S="sudo "  # non-root user → sudo
+cd "$(dirname "$0")"
+get() { grep -E "^$1=" kit.env | tail -1 | cut -d= -f2- | sed 's/[[:space:]]*$//'; }  # not sourced: SRC_DIR may contain spaces
+HOST=$(get HOST); D=$(get DOMAIN); PORT=$(get PORT); PORT=${PORT:-8790}
+[ -n "$HOST" ] && [ -n "$D" ] || { echo "set HOST and DOMAIN in kit.env"; exit 1; }
+S=""; [ "$(ssh -o BatchMode=yes $HOST id -u)" = 0 ] || S="sudo "  # non-root user → sudo
 [ -f out/auth.json ] || { echo "no out/auth.json: run python3 set_password.py"; exit 1; }
 ssh -o BatchMode=yes $HOST "${S}bash -c 'id posts >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin -d /opt/posts posts; mkdir -p /opt/posts/state /opt/posts/files'"
 ssh -o BatchMode=yes $HOST "${S}bash -c 'command -v nginx >/dev/null && command -v certbot >/dev/null && command -v rsync >/dev/null || (apt-get update -q && apt-get install -yq nginx certbot python3-certbot-nginx rsync)'"
